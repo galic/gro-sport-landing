@@ -43,7 +43,6 @@ if (isset($data[$honeypot]) && trim((string) $data[$honeypot]) !== '') {
 
 $name = trim((string) ($data['name'] ?? ''));
 $phone = trim((string) ($data['phone'] ?? ''));
-$direction = trim((string) ($data['direction'] ?? ''));
 $agree = isset($data['agree']) && ($data['agree'] === true || $data['agree'] === 'on' || $data['agree'] === '1' || $data['agree'] === 'true');
 
 $errors = [];
@@ -107,20 +106,18 @@ if ($sqliteAvailable) {
                 created_at TEXT NOT NULL,
                 name TEXT NOT NULL,
                 phone TEXT NOT NULL,
-                direction TEXT NOT NULL,
                 ip TEXT NOT NULL,
                 user_agent TEXT NOT NULL
             )'
         );
         $stmt = $pdo->prepare(
-            'INSERT INTO leads (created_at, name, phone, direction, ip, user_agent)
-             VALUES (:created_at, :name, :phone, :direction, :ip, :ua)'
+            'INSERT INTO leads (created_at, name, phone, ip, user_agent)
+             VALUES (:created_at, :name, :phone, :ip, :ua)'
         );
         $stmt->execute([
             ':created_at' => $createdAt,
             ':name' => $name,
             ':phone' => $phone,
-            ':direction' => $direction,
             ':ip' => $ip,
             ':ua' => $ua,
         ]);
@@ -135,7 +132,6 @@ if (!$stored) {
         'created_at' => $createdAt,
         'name' => $name,
         'phone' => $phone,
-        'direction' => $direction,
         'ip' => $ip,
         'user_agent' => $ua,
     ], JSON_UNESCAPED_UNICODE) . PHP_EOL;
@@ -147,7 +143,6 @@ $html = '<p>Поступила новая заявка:</p>'
     . '<ul>'
     . '<li><b>Имя:</b> ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '</li>'
     . '<li><b>Телефон:</b> ' . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . '</li>'
-    . '<li><b>Направление:</b> ' . htmlspecialchars($direction !== '' ? $direction : 'Не указано', ENT_QUOTES, 'UTF-8') . '</li>'
     . '<li><b>Дата и время:</b> ' . htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') . '</li>'
     . '<li><b>IP:</b> ' . htmlspecialchars($ip, ENT_QUOTES, 'UTF-8') . '</li>'
     . '</ul>';
@@ -155,7 +150,6 @@ $html = '<p>Поступила новая заявка:</p>'
 $plain = "Поступила новая заявка:\n"
     . "Имя: {$name}\n"
     . "Телефон: {$phone}\n"
-    . 'Направление: ' . ($direction !== '' ? $direction : 'Не указано') . "\n"
     . "Дата и время: {$createdAt}\n"
     . "IP: {$ip}";
 
